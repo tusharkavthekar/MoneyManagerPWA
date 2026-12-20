@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="Offline personal income and expense manager">
+  <title>Money Manager</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">PERSONAL FINANCE</div><h1>Money Manager</h1></div>
+    <button id="lockBtn" class="icon-btn" title="Lock app" aria-label="Lock app">🔒</button>
+  </header>
+
+  <main id="app" class="app-shell hidden">
+    <section id="dashboardPage" class="page active">
+      <div class="section-heading">
+        <div><div class="eyebrow">OVERVIEW</div><h2>Money overview</h2></div>
+        <input id="dashboardMonth" type="month" aria-label="Dashboard month">
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card income-card"><span>Total income</span><strong id="totalIncome">₹0.00</strong><small id="incomeCount">0 entries</small></article>
+        <article class="summary-card expense-card"><span>Total expense</span><strong id="totalExpense">₹0.00</strong><small id="expenseCount">0 entries</small></article>
+        <article class="summary-card balance-card"><span>Net balance</span><strong id="netBalance">₹0.00</strong><small>Income minus expense</small></article>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h3>Expense by payment type</h3><span id="paymentMonthLabel" class="muted"></span></div>
+        <div id="paymentSummary" class="payment-summary"><p class="muted">No expense records this month.</p></div>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h3>Recent transactions</h3><button class="text-btn" data-go="transactions">View all</button></div>
+        <div id="recentTransactions" class="transaction-list"><p class="muted">No transactions yet.</p></div>
+      </div>
+    </section>
+
+    <section id="incomePage" class="page">
+      <div class="eyebrow">ADD MONEY RECEIVED</div><h2>Add income</h2>
+      <form id="incomeForm" class="card form-card">
+        <label>Date<input type="date" id="incomeDate" required></label>
+        <label>Income category<input id="incomeCategory" list="incomeCategories" placeholder="e.g. Salary" required></label>
+        <datalist id="incomeCategories"><option>Salary</option><option>Business</option><option>Interest</option><option>Gift</option><option>Other</option></datalist>
+        <label>Amount (₹)<input type="number" id="incomeAmount" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <label>Received through<select id="incomeMode"><option>Cash</option><option>Bank transfer</option><option>HDFC CC</option><option>ICICI CC</option></select></label>
+        <label>Description<textarea id="incomeDescription" rows="2" placeholder="Optional note"></textarea></label>
+        <button class="primary-btn" type="submit">＋ Save income</button>
+      </form>
+    </section>
+
+    <section id="expensePage" class="page">
+      <div class="eyebrow">RECORD MONEY SPENT</div><h2>Add expense</h2>
+      <form id="expenseForm" class="card form-card">
+        <label>Date<input type="date" id="expenseDate" required></label>
+        <label>Expense category<input id="expenseCategory" list="expenseCategories" placeholder="e.g. Grocery" required></label>
+        <datalist id="expenseCategories"><option>Food</option><option>Grocery</option><option>Travel</option><option>Shopping</option><option>Fuel</option><option>Bills</option><option>Medical</option><option>Other</option></datalist>
+        <label>Expense payment type<select id="expenseMode"></select></label>
+        <label>Amount (₹)<input type="number" id="expenseAmount" min="0.01" step="0.01" placeholder="0.00" required></label>
+        <label>Description<textarea id="expenseDescription" rows="2" placeholder="Optional note"></textarea></label>
+        <button class="primary-btn" type="submit">− Save expense</button>
+      </form>
+    </section>
+
+    <section id="transactionsPage" class="page">
+      <div class="eyebrow">YOUR RECORDS</div><h2>Transactions</h2>
+      <div class="card filters">
+        <label>Month<input type="month" id="filterMonth"></label>
+        <label>Type<select id="filterType"><option value="all">All</option><option value="income">Income</option><option value="expense">Expense</option></select></label>
+        <label>Payment type<select id="filterMode"><option value="all">All payment types</option></select></label>
+        <label>Search<input id="filterSearch" type="search" placeholder="Category or description"></label>
+        <button id="clearFilters" class="secondary-btn" type="button">Clear filters</button>
+      </div>
+      <div class="list-total"><span id="filteredCount">0 transactions</span><strong id="filteredTotal">₹0.00</strong></div>
+      <div id="allTransactions" class="card transaction-list"><p class="muted">No transactions found.</p></div>
+    </section>
+
+    <section id="reportsPage" class="page">
+      <div class="eyebrow">EXPORT AND PRINT</div><h2>Reports</h2>
+      <div class="card form-card">
+        <label>Report month<input type="month" id="reportMonth"></label>
+        <p class="muted">Exports include income and expenses in date order, with payment type and category.</p>
+        <button id="excelBtn" class="primary-btn" type="button">⇩ Export Excel (.xlsx)</button>
+        <button id="printBtn" class="secondary-btn" type="button">▤ Print / Save monthly PDF</button>
+        <button id="textBtn" class="secondary-btn" type="button">⇩ Download text report (.txt)</button>
+        <button id="jsonExportBtn" class="secondary-btn" type="button">⇩ Backup all data (JSON)</button>
+        <label class="file-label">Restore from JSON backup<input id="jsonImportInput" type="file" accept="application/json,.json"></label>
+      </div>
+      <div class="card form-card">
+        <h3>Manage payment types</h3>
+        <p class="muted">Add or remove expense payment types. Existing transaction records are not changed.</p>
+        <div id="modeList" class="mode-list"></div>
+        <div class="inline-form"><input id="newMode" placeholder="e.g. SBI CC"><button id="addModeBtn" class="primary-btn" type="button">Add</button></div>
+      </div>
+      <div class="card danger-card">
+        <h3>Clear local data</h3>
+        <p class="muted">Permanently delete all income and expense records stored by this app on this browser.</p>
+        <button id="clearDataBtn" class="danger-btn" type="button">Clear all transaction data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Main navigation">
+    <button class="nav-item selected" data-page="dashboard"><span>⌂</span>Overview</button>
+    <button class="nav-item" data-page="income"><span>＋</span>Income</button>
+    <button class="nav-item" data-page="expense"><span>－</span>Expense</button>
+    <button class="nav-item" data-page="transactions"><span>▤</span>List</button>
+    <button class="nav-item" data-page="reports"><span>⋯</span>Reports</button>
+  </nav>
+
+  <section id="pinScreen" class="pin-screen">
+    <div class="pin-panel">
+      <div class="app-mark">₹</div><div class="eyebrow">PRIVATE FINANCES</div><h2 id="pinTitle">Set your PIN</h2>
+      <p id="pinHelp" class="muted">Create a 4-digit PIN to protect this app on this device.</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off">
+      <p id="pinError" class="error-text"></p>
+      <button id="pinSubmit" class="primary-btn">Continue</button>
+      <button id="pinReset" class="text-btn hidden">Reset PIN and clear local data</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>
